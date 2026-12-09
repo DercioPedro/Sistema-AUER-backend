@@ -135,6 +135,19 @@ app.put('/api/admin/reclamacoes/:id', async (req, res) => {
     }
 });
 
+// 5. Apagar reclamação (Admin)
+app.delete('/api/admin/reclamacoes/:id', async (req, res) => {
+    try {
+        const result = await pool.query('DELETE FROM reclamacoes WHERE id = $1 RETURNING *', [req.params.id]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Reclamação não encontrada." });
+        }
+        res.json({ mensagem: "Reclamação apagada com sucesso." });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Iniciar o servidor
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor a correr na porta ${PORT}`);
